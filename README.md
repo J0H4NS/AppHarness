@@ -169,7 +169,7 @@ La configuración para Render y las instrucciones paso a paso para TiDB Cloud St
 - **Aplicación:** servicio web `appharness` en Render Free, región Oregon, desplegado desde `render.yaml` y verificado en producción.
 - **Base de datos:** TiDB Cloud Starter, MySQL Compatible, AWS N. Virginia, con límite de gasto mensual en `$0`.
 - **Estado:** el primer administrador y los datos iniciales (10 etapas y 28 actividades, sin cifras financieras) se crearon durante el primer despliegue.
-- **Actualizaciones:** el Blueprint se creó usando la URL del repositorio público, por lo que un `push` a `main` no dispara auto-deploy. Después de publicar cambios hay que entrar al Blueprint en Render y ejecutar **Manual sync** (o conectar el proveedor GitHub en Render para habilitar auto-deploy).
+- **Actualizaciones:** el Blueprint se creó usando la URL del repositorio público, por lo que un `push` a `main` no dispara auto-deploy. Para cambios de código hay que entrar al servicio en Render y usar **Manual Deploy → Deploy latest commit**. **Manual sync** del Blueprint se usa cuando cambia `render.yaml` o la infraestructura; si solo cambia el código, Render puede responder "Resources already up to date" sin redesplegar.
 
 El plan gratuito de Render suspende el servicio tras 15 minutos de inactividad; el siguiente acceso puede tardar aproximadamente 50 segundos o más. TiDB Cloud Starter tiene cuotas mensuales gratuitas. Las credenciales de la base y del administrador **no** están en este repositorio: viven en las variables de entorno de Render.
 

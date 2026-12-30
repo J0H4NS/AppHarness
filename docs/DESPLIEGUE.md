@@ -27,7 +27,7 @@ Esta guía asume las cuentas del propietario. **No pegues contraseñas, tokens n
 | Datos iniciales | 10 etapas y 28 actividades; presupuesto y movimientos en cero |
 | Administrador | Creado en el primer despliegue; la contraseña no se documenta ni se versiona |
 
-El servicio se validó en producción con `/api/v1/health`, inicio de sesión y carga del dashboard. Para publicar cambios hay que hacer `push` y luego **Manual sync** en el Blueprint de Render; el `push` por sí solo no redespliega en la configuración actual.
+El servicio se validó en producción con `/api/v1/health`, inicio de sesión y carga del dashboard. Para publicar cambios hay que hacer `push` y luego, para cambios de código, usar **Manual Deploy → Deploy latest commit** en el servicio de Render. **Manual sync** del Blueprint se reserva para cambios de `render.yaml`/infraestructura; si solo cambió el código, puede indicar "Resources already up to date" sin redesplegar.
 
 ## 1. Base de datos TiDB Cloud Starter
 
@@ -40,7 +40,7 @@ El plan gratuito de TiDB Cloud Starter tiene cuotas de almacenamiento y unidades
 
 ## 2. Repositorio
 
-El proyecto se desarrolla en `https://github.com/J0H4NS/AppHarness`. Los cambios se confirman en `main`. En el despliegue actual Render usa el repositorio público como origen del Blueprint, por lo que **no hay auto-deploy**: después del `push` hay que ejecutar **Manual sync** en el Blueprint o **Manual Deploy** en el servicio. Si se conecta el proveedor GitHub en Render, se puede habilitar auto-deploy.
+El proyecto se desarrolla en `https://github.com/J0H4NS/AppHarness`. Los cambios se confirman en `main`. En el despliegue actual Render usa el repositorio público como origen del Blueprint, por lo que **no hay auto-deploy**: después del `push` hay que ejecutar **Manual Deploy** en el servicio para publicar código nuevo, o **Manual sync** en el Blueprint si cambia la infraestructura. Si se conecta el proveedor GitHub en Render, se puede habilitar auto-deploy.
 
 Si trabajas desde otra copia:
 
@@ -137,7 +137,7 @@ git commit -m "feat: descripción del cambio"
 git push origin main
 ```
 
-4. En Render entra al Blueprint **AppHarness → Manual sync** (o al servicio → **Manual Deploy**). En la configuración actual el `push` no dispara auto-deploy.
+4. En Render entra al servicio `appharness` → **Manual Deploy** → **Deploy latest commit** para publicar el código nuevo. Si además cambió `render.yaml`, ejecuta primero **Manual sync** en el Blueprint **AppHarness**. En la configuración actual el `push` no dispara auto-deploy.
 5. Render reconstruye y ejecuta el comando de inicio. Antes del arranque se aplican migraciones pendientes y el seed idempotente. Un fallo en migración o arranque deja el despliegue marcado como fallido y la versión anterior sigue siendo la referencia para rollback desde el panel de Render.
 6. Verifica `/api/v1/health` y las vistas principales después del despliegue.
 
