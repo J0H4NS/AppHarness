@@ -51,10 +51,14 @@ app.use(
 app.use(
   express.static(frontendDir, {
     index: false,
-    maxAge: env.NODE_ENV === 'production' ? '1h' : 0,
+    etag: true,
+    maxAge: 0,
     setHeaders: (res, filePath) => {
       if (filePath.includes(`${path.sep}vendor${path.sep}`)) {
         res.setHeader('Cache-Control', 'public, max-age=86400');
+      } else {
+        // La SPA y su lógica deben revalidarse después de cada despliegue.
+        res.setHeader('Cache-Control', 'no-cache');
       }
     },
   }),
@@ -62,6 +66,7 @@ app.use(
 
 app.use((req, res, next) => {
   if (req.method === 'GET' && !req.path.startsWith('/api')) {
+    res.setHeader('Cache-Control', 'no-cache');
     return res.sendFile(path.join(frontendDir, 'index.html'));
   }
   return next();
