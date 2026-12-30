@@ -1,0 +1,21 @@
+{
+  "name": "appharness",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Control de obra y financiero para la construcción de una vivienda",
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --filter appharness-api dev",
+    "start": "pnpm --filter appharness-api start",
+    "test": "pnpm --filter appharness-api test",
+    "db:migrate": "pnpm --filter appharness-api db:migrate",
+    "db:seed": "pnpm --filter appharness-api db:seed",
+    "db:setup": "pnpm db:migrate && pnpm db:seed",
+    "admin:create": "pnpm --filter appharness-api admin:create",
+    "admin:bootstrap": "pnpm --filter appharness-api admin:bootstrap"
+  }
+}
