@@ -356,8 +356,10 @@ describe('API AppHarness · flujo integral', () => {
     const f = dashboard.body.data.finanzas;
     assert.equal(f.presupuestoMateriales, 250000);
     assert.equal(f.presupuestoManoObra, 300000);
-    assert.equal(f.presupuestoOtros, 50000);
-    assert.equal(f.presupuestoTotal, 600000);
+    // Una partida general legada no forma parte del presupuesto de obra:
+    // el presupuesto se construye con materiales + mano de obra de las actividades.
+    assert.equal(f.presupuestoOtros, 0);
+    assert.equal(f.presupuestoTotal, 550000);
     assert.equal(f.materialesComprometidos, 158000);
     assert.equal(f.materialesPagados, 114000);
     assert.equal(f.materialesPorPagar, 44000);
@@ -368,9 +370,22 @@ describe('API AppHarness · flujo integral', () => {
     assert.equal(f.totalEjecutado, 538000);
     assert.equal(f.totalPagado, 294000);
     assert.equal(f.porPagar, 244000);
-    assert.equal(f.saldoDisponible, 62000);
-    assert.equal(f.variacionPresupuestal, -62000);
+    assert.equal(f.saldoDisponible, 12000);
+    assert.equal(f.variacionPresupuestal, -12000);
     assert.equal(dashboard.body.data.avance.porcentajeGeneral, 100);
+
+    const stages = await agent.get(`/api/v1/proyectos/${projectId}/etapas`);
+    assert.equal(stages.status, 200);
+    assert.equal(Number(stages.body.data[0].presupuesto_materiales), 250000);
+    assert.equal(Number(stages.body.data[0].presupuesto_mano_obra), 300000);
+    assert.equal(Number(stages.body.data[0].presupuesto_total), 550000);
+    const activitiesForBudget = await agent.get(`/api/v1/proyectos/${projectId}/actividades`);
+    const sumActivityBudgets = activitiesForBudget.body.data.reduce(
+      (sum, activity) =>
+        sum + Number(activity.presupuesto_materiales) + Number(activity.presupuesto_mano_obra),
+      0,
+    );
+    assert.equal(sumActivityBudgets, Number(stages.body.data[0].presupuesto_total));
 
     const expenses = await agent.get(`/api/v1/proyectos/${projectId}/gastos`);
     assert.equal(expenses.status, 200);
@@ -388,8 +403,8 @@ describe('API AppHarness · flujo integral', () => {
     assert.equal(fa.totalEjecutado, 508000);
     assert.equal(fa.totalPagado, 264000);
     assert.equal(fa.porPagar, 244000);
-    assert.equal(fa.saldoDisponible, 92000);
-    assert.equal(fa.variacionPresupuestal, -92000);
+    assert.equal(fa.saldoDisponible, 42000);
+    assert.equal(fa.variacionPresupuestal, -42000);
   });
 
   test('adjunta y descarga un soporte documental con control de tipo', async () => {
@@ -442,8 +457,8 @@ describe('API AppHarness · flujo integral', () => {
     const f = dashboard.body.data.finanzas;
     assert.equal(f.presupuestoMateriales, 0);
     assert.equal(f.presupuestoManoObra, 0);
-    assert.equal(f.presupuestoOtros, 50000);
-    assert.equal(f.presupuestoTotal, 50000);
+    assert.equal(f.presupuestoOtros, 0);
+    assert.equal(f.presupuestoTotal, 0);
     assert.equal(f.materialesComprometidos, 158000);
     assert.equal(f.manoObraComprometida, 350000);
     assert.equal(f.totalEjecutado, 508000);

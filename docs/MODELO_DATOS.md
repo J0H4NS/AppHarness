@@ -49,7 +49,7 @@ erDiagram
 | `proyectos` | `id`, `nombre`, `moneda`, fechas, `activo` | `nombre` único. Moneda COP por defecto. Soporta más de un proyecto. |
 | `etapas` | `id`, `proyecto_id`, `codigo`, `nombre`, `orden`, `activa`, `eliminada_en` | FK a proyecto; `(proyecto_id, codigo)` único; borrado lógico. |
 | `actividades` | `id`, `etapa_id`, `codigo`, `nombre`, fechas, `duracion_planificada_dias`, `estado`, `porcentaje_avance`, `activa`, `eliminada_en` | FK a etapa; `(etapa_id, codigo)` único; CHECK de fechas, duración y avance 0–100. |
-| `presupuesto_partidas` | `id`, `proyecto_id`, `tipo`, `categoria`, `descripcion`, `valor_presupuestado`, `activo` | Solo conceptos generales: transporte, herramienta, imprevisto, otro. |
+| `presupuesto_partidas` | `id`, `proyecto_id`, `tipo`, `categoria`, `descripcion`, `valor_presupuestado`, `activo` | **Legado:** se conserva por compatibilidad, pero no forma parte del presupuesto vigente. El presupuesto se calcula con materiales + mano de obra de las actividades. |
 
 ### Materiales y compras
 
@@ -107,5 +107,5 @@ erDiagram
 | Desactivar actividad/material/proveedor | `activa`/`activo=0`; se conservan referencias y documentos. |
 | Anular compra | `anulada_en`, usuario y motivo; solo si no tiene pagos vigentes. |
 | Anular pago o gasto manual | `anulado_en`, usuario y motivo; deja de sumar, pero permanece. |
-| Anular partida presupuestal | `activo=0`; el registro y la auditoría permanecen. |
+| Anular partida presupuestal (legado) | `activo=0`; el registro y la auditoría permanecen, pero no afecta el presupuesto por actividades. |
 | Cerrar sesión | Se elimina la sesión; no afecta datos del proyecto. |

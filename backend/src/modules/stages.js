@@ -49,9 +49,27 @@ stagesRouter.get(
         COUNT(a.id) AS total_actividades,
         COALESCE(SUM(a.estado = 'completada'), 0) AS completadas,
         MIN(a.fecha_inicio) AS fecha_inicio,
-        MAX(a.fecha_fin) AS fecha_fin
+        MAX(a.fecha_fin) AS fecha_fin,
+        COALESCE(ROUND(MAX(bm.materiales), 2), 0) AS presupuesto_materiales,
+        COALESCE(ROUND(MAX(bl.mano_obra), 2), 0) AS presupuesto_mano_obra,
+        COALESCE(ROUND(COALESCE(MAX(bm.materiales), 0) + COALESCE(MAX(bl.mano_obra), 0), 2), 0) AS presupuesto_total
        FROM etapas e
        LEFT JOIN actividades a ON a.etapa_id = e.id AND a.eliminada_en IS NULL
+       LEFT JOIN (
+         SELECT a2.etapa_id,
+           SUM(am.cantidad_presupuestada * am.precio_unitario_presupuestado) AS materiales
+         FROM actividades a2
+         JOIN actividad_materiales am ON am.actividad_id = a2.id
+         WHERE a2.eliminada_en IS NULL
+         GROUP BY a2.etapa_id
+       ) bm ON bm.etapa_id = e.id
+       LEFT JOIN (
+         SELECT a2.etapa_id, SUM(mo.valor_presupuestado) AS mano_obra
+         FROM actividades a2
+         JOIN mano_obra mo ON mo.actividad_id = a2.id
+         WHERE a2.eliminada_en IS NULL
+         GROUP BY a2.etapa_id
+       ) bl ON bl.etapa_id = e.id
        WHERE e.proyecto_id = ? AND e.eliminada_en IS NULL
        GROUP BY e.id
        ORDER BY e.orden, e.codigo, e.id`,

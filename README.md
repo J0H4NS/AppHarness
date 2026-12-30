@@ -13,7 +13,7 @@ El proyecto está pensado para infraestructura gratuita y de bajo mantenimiento:
 - **Materiales:** catálogo por proyecto, presupuesto por actividad, compras reales, pagos iniciales y parciales, anulación con historial y diferencia presupuesto/costo real.
 - **Mano de obra:** presupuesto y valor comprometido por trabajo, pagos parciales, saldo pendiente, estado de pago calculado y diferencia frente al presupuesto.
 - **Gastos:** libro único de desembolsos pagados; gastos generales manuales y pagos originados en materiales o mano de obra, con anulación y soportes adjuntos.
-- **Presupuesto:** presupuesto de actividades más partidas generales para transporte, herramientas, imprevistos u otros conceptos.
+- **Presupuesto:** cada actividad suma sus materiales y mano de obra presupuestados; cada etapa (actividad principal) suma sus actividades y el proyecto suma sus etapas.
 - **Dashboard:** presupuesto, costo real, pagos, saldo, variación, avance ponderado, conteos de actividades y gráficos.
 - **Trazabilidad:** historial de avances, auditoría de cambios, anulación de pagos/compras sin borrado físico y borrado lógico de actividades.
 - **Seguridad:** inicio de sesión, sesiones con cookie `HttpOnly`, contraseñas con `scrypt`, validación con Zod, consultas parametrizadas, Helmet/CSP, rate limiting y validación de archivos por contenido.
@@ -116,7 +116,7 @@ pnpm test
 
 ## Modelo financiero
 
-- **Presupuestado:** materiales presupuestados por actividad + mano de obra presupuestada + partidas generales activas.
+- **Presupuestado:** suma de los materiales y la mano de obra presupuestados dentro de cada actividad. La etapa es la suma de sus actividades y el proyecto es la suma de sus etapas. Los gastos generales no forman parte del presupuesto de obra.
 - **Comprometido / costo real:** compras de materiales no anuladas + valor comprometido de mano de obra + gastos generales pagados.
 - **Pagado:** suma de todos los gastos no anulados. Cada pago de material o mano de obra crea un gasto con su origen; no se registra dos veces desde la pantalla general.
 - **Por pagar:** saldo de compras de materiales + saldo de mano de obra.

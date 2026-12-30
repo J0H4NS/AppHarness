@@ -298,6 +298,8 @@ expensesRouter.post(
 );
 
 // ── Partidas presupuestales de otros conceptos ───────────────────────────
+// Legado: no forman parte del presupuesto de obra actual. El presupuesto se
+// construye exclusivamente con materiales y mano de obra de las actividades.
 
 expensesRouter.get(
   '/proyectos/:id/presupuesto-partidas',

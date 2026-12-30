@@ -289,8 +289,34 @@ export default async function render(root, ctx) {
       })}</td></tr>`;
       return;
     }
-    tbody.innerHTML = rows
-      .map((activity) => {
+    const grouped = new Map();
+    rows.forEach((activity) => {
+      const key = Number(activity.etapa_id);
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(activity);
+    });
+    const stageOrder = new Map(stages.map((stage, index) => [Number(stage.id), index]));
+    const orderedStageIds = [...grouped.keys()].sort(
+      (a, b) => (stageOrder.get(a) ?? Number.MAX_SAFE_INTEGER) - (stageOrder.get(b) ?? Number.MAX_SAFE_INTEGER),
+    );
+
+    tbody.innerHTML = orderedStageIds
+      .map((stageId) => {
+        const stage = stages.find((item) => Number(item.id) === stageId);
+        const stageActivities = activities.filter((activity) => Number(activity.etapa_id) === stageId);
+        const stageBudget = stageActivities.reduce(
+          (sum, activity) => sum + num(activity.presupuesto_materiales) + num(activity.presupuesto_mano_obra),
+          0,
+        );
+        const visible = grouped.get(stageId);
+        const stageHeader = `<tr class="stage-group-row"><td colspan="8">
+          <div class="stage-group-inner">
+            <div class="stage-group-name"><span class="stage-code">${esc(stage?.codigo || '')}</span><strong>${esc(stage?.nombre || '')}</strong><span class="tag">Actividad principal</span><span class="muted small">${visible.length} de ${stageActivities.length} actividades visibles</span></div>
+            <div class="stage-group-total">Presupuesto de la etapa <strong>${money(stageBudget)}</strong></div>
+          </div>
+        </td></tr>`;
+        const activityRows = visible
+          .map((activity) => {
         const budget = num(activity.presupuesto_materiales) + num(activity.presupuesto_mano_obra);
         const real = num(activity.costo_materiales) + num(activity.costo_mano_obra) + num(activity.otros_gastos);
         return `<tr class="${activity.activa ? '' : 'row-muted'}" data-activity="${activity.id}">
@@ -313,6 +339,9 @@ export default async function render(root, ctx) {
             </div>
           </td>
         </tr>`;
+          })
+          .join('');
+        return stageHeader + activityRows;
       })
       .join('');
   }

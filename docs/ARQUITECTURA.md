@@ -112,10 +112,12 @@ Las vistas usan `innerHTML` con todo dato dinámico escapado mediante `esc()`, y
 ### Presupuesto e indicadores
 
 ```
-presupuestoMateriales = Σ actividad_materiales.cantidad_presupuestada × precio_unitario_presupuestado
-presupuestoManoObra   = Σ mano_obra.valor_presupuestado
-presupuestoOtros      = Σ presupuesto_partidas.valor_presupuestado (activas)
-presupuestoTotal      = suma de los tres
+presupuestoActividad = Σ materiales presupuestados de la actividad
+                     + Σ mano de obra presupuestada de la actividad
+presupuestoEtapa     = Σ presupuestoActividad de sus actividades no eliminadas
+presupuestoMateriales = Σ materiales presupuestados de todas las actividades
+presupuestoManoObra   = Σ mano de obra presupuestada de todas las actividades
+presupuestoTotal      = Σ presupuestoEtapa = presupuestoMateriales + presupuestoManoObra
 
 costoMateriales       = Σ compras_materiales no anuladas (cantidad × precio)
 pagoMateriales        = Σ gastos no anulados con origen compra_material
@@ -129,6 +131,8 @@ porPagar              = (costoMateriales − pagoMateriales) + (costoManoObra �
 saldoDisponible       = presupuestoTotal − costoRealEjecutado
 variacionPresupuestal = costoRealEjecutado − presupuestoTotal
 ```
+
+El presupuesto de obra se construye exclusivamente dentro de las actividades: materiales + mano de obra. La etapa (actividad principal) es la suma de sus actividades y el proyecto es la suma de sus etapas. Los gastos generales (transporte, herramientas, imprevistos u otros) se controlan como costo real pagado, sin presupuesto por actividad. La tabla legada `presupuesto_partidas` no forma parte del presupuesto vigente.
 
 Los saldos se acotan a cero cuando corresponda y los sobrepagos están prohibidos por el servicio, por lo que no aparecen saldos negativos por pagar. El presupuesto y los costos de actividades eliminadas se tratan como se indica arriba: el presupuesto de la actividad archivada sale de la base vigente, los movimientos reales permanecen.
 

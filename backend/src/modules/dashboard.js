@@ -33,12 +33,6 @@ export async function loadFinanceSummary(projectId) {
      WHERE e.proyecto_id = ? AND a.eliminada_en IS NULL`,
     [projectId],
   );
-  const budgetOthers = await one(
-    pool,
-    `SELECT COALESCE(SUM(valor_presupuestado), 0) AS valor
-     FROM presupuesto_partidas WHERE proyecto_id = ? AND activo = 1`,
-    [projectId],
-  );
   const materialCommitted = await one(
     pool,
     `SELECT COALESCE(SUM(c.cantidad * c.precio_unitario), 0) AS valor
@@ -79,13 +73,14 @@ export async function loadFinanceSummary(projectId) {
 
   const presupuestoMateriales = n(budgetMaterials.valor);
   const presupuestoManoObra = n(budgetLabor.valor);
-  const presupuestoOtros = n(budgetOthers.valor);
   const materialesComprometidos = n(materialCommitted.valor);
   const materialesPagados = n(materialPaid.valor);
   const manoObraComprometida = n(laborCommitted.valor);
   const manoObraPagada = n(laborPaid.valor);
   const otrosGastos = n(otherPaid.valor);
-  const presupuestoTotal = presupuestoMateriales + presupuestoManoObra + presupuestoOtros;
+  // El presupuesto de obra se construye dentro de cada actividad: materiales + mano de obra.
+  // Los gastos generales se controlan como costo real, sin presupuesto de actividad.
+  const presupuestoTotal = presupuestoMateriales + presupuestoManoObra;
   const totalEjecutado = materialesComprometidos + manoObraComprometida + otrosGastos;
   const totalPagado = materialesPagados + manoObraPagada + otrosGastos;
   const porPagar =
@@ -96,7 +91,7 @@ export async function loadFinanceSummary(projectId) {
     presupuestoTotal: round2(presupuestoTotal),
     presupuestoMateriales: round2(presupuestoMateriales),
     presupuestoManoObra: round2(presupuestoManoObra),
-    presupuestoOtros: round2(presupuestoOtros),
+    presupuestoOtros: 0,
     materialesComprometidos: round2(materialesComprometidos),
     materialesPagados: round2(materialesPagados),
     materialesPorPagar: round2(Math.max(materialesComprometidos - materialesPagados, 0)),
@@ -225,7 +220,6 @@ dashboardRouter.get(
         presupuestoVsReal: [
           { categoria: 'Materiales', presupuesto: finance.presupuestoMateriales, ejecutado: finance.materialesComprometidos },
           { categoria: 'Mano de obra', presupuesto: finance.presupuestoManoObra, ejecutado: finance.manoObraComprometida },
-          { categoria: 'Otros', presupuesto: finance.presupuestoOtros, ejecutado: finance.otrosGastos },
         ],
         gastosCategoria: byCategory.map((row) => ({ categoria: row.categoria, total: n(row.total) })),
         avanceEtapas: stageProgress.map((row) => ({

@@ -58,12 +58,13 @@ function renderUpcoming(proximas) {
 }
 
 function financeRow({ label, presupuesto, ejecutado, pagado, porPagar }) {
-  const execution = Number(presupuesto) > 0 ? Math.min(100, (Number(ejecutado) / Number(presupuesto)) * 100) : 0;
+  const hasBudget = presupuesto !== null && presupuesto !== undefined;
+  const execution = hasBudget && Number(presupuesto) > 0 ? Math.min(100, (Number(ejecutado) / Number(presupuesto)) * 100) : 0;
   return `<div class="breakdown-row">
     <div class="breakdown-top"><strong>${esc(label)}</strong><span>${money(ejecutado)}</span></div>
-    <div class="mini-bar"><span style="width:${execution}%;"></span></div>
+    ${hasBudget ? `<div class="mini-bar"><span style="width:${execution}%;"></span></div>` : ''}
     <div class="breakdown-meta">
-      <span>Presupuesto ${money(presupuesto)}</span>
+      <span>${hasBudget ? `Presupuesto ${money(presupuesto)}` : 'Sin presupuesto asignado (gasto general)'}</span>
       <span>Pagado ${money(pagado)}${Number(porPagar) > 0 ? ` · Por pagar ${money(porPagar)}` : ''}</span>
     </div>
   </div>`;
@@ -155,7 +156,7 @@ export default async function render(root, ctx) {
         <div class="finance-breakdown">
           ${financeRow({ label: 'Materiales', presupuesto: f.presupuestoMateriales, ejecutado: f.materialesComprometidos, pagado: f.materialesPagados, porPagar: f.materialesPorPagar })}
           ${financeRow({ label: 'Mano de obra', presupuesto: f.presupuestoManoObra, ejecutado: f.manoObraComprometida, pagado: f.manoObraPagada, porPagar: f.manoObraPorPagar })}
-          ${financeRow({ label: 'Otros gastos', presupuesto: f.presupuestoOtros, ejecutado: f.otrosGastos, pagado: f.otrosGastos, porPagar: 0 })}
+          ${financeRow({ label: 'Otros gastos', presupuesto: null, ejecutado: f.otrosGastos, pagado: f.otrosGastos, porPagar: 0 })}
         </div>
         <div class="divider"></div>
         <div class="stat-pair">
