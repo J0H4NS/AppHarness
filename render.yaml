@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: appharness
+    runtime: node
+    plan: free
+    buildCommand: npm install -g pnpm@11.28.5 && pnpm install --frozen-lockfile
+    startCommand: pnpm db:migrate && pnpm db:seed && pnpm admin:bootstrap && pnpm --filter appharness-api start
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: APP_TIMEZONE
+        value: America/Bogota
+      - key: SESSION_TTL_DAYS
+        value: "7"
+      - key: MAX_UPLOAD_MB
+        value: "5"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: appharness
+      - key: DB_CREATE
+        value: "true"
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SSL_REJECT_UNAUTHORIZED
+        value: "true"
+      - key: DB_CONNECTION_LIMIT
+        value: "5"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Administrador
