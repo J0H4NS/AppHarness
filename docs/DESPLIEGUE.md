@@ -4,7 +4,7 @@
 
 ```text
 GitHub (rama main)
-   │ push / autoDeploy
+   │ push + Manual sync (o autoDeploy si se conecta GitHub)
    ▼
 Render Free · servicio web Node
    ├── frontend estático + API /api/v1
@@ -16,18 +16,31 @@ TiDB Cloud Starter · base MySQL-compatible
 
 Esta guía asume las cuentas del propietario. **No pegues contraseñas, tokens ni cadenas de conexión en el repositorio.** Configúralos en los paneles de Render y TiDB Cloud.
 
+## Estado actual del despliegue
+
+| Componente | Estado actual |
+|---|---|
+| Aplicación | [https://appharness.onrender.com](https://appharness.onrender.com) |
+| Hosting | Render Free · servicio web `appharness` · Node · región Oregon |
+| Base de datos | TiDB Cloud Starter · MySQL Compatible · AWS N. Virginia (us-east-1) · límite de gasto $0/mes |
+| Blueprint | Creado desde el repositorio público `J0H4NS/AppHarness`; no tiene auto-deploy conectado |
+| Datos iniciales | 10 etapas y 28 actividades; presupuesto y movimientos en cero |
+| Administrador | Creado en el primer despliegue; la contraseña no se documenta ni se versiona |
+
+El servicio se validó en producción con `/api/v1/health`, inicio de sesión y carga del dashboard. Para publicar cambios hay que hacer `push` y luego **Manual sync** en el Blueprint de Render; el `push` por sí solo no redespliega en la configuración actual.
+
 ## 1. Base de datos TiDB Cloud Starter
 
 1. Crea una cuenta en TiDB Cloud y un clúster **Starter** (antes llamado Serverless) en una región cercana a Colombia, por ejemplo AWS `us-east-1`.
 2. Crea una base llamada `appharness` o usa una existente; el nombre debe cumplir `[A-Za-z0-9_]+`.
-3. Obtén host, puerto (normalmente **4000**), usuario y contraseña del clúster. Habilita el acceso público con TLS. Si la consola exige lista de IP y Render no ofrece una IP fija de salida en el plan gratuito, tendrás que permitir el rango necesario o usar la opción que recomiende TiDB para servicios administrados, manteniendo una contraseña fuerte y TLS.
+3. Obtén host, puerto (normalmente **4000**), usuario y contraseña del clúster. Habilita el acceso público con TLS. Si la consola exige lista de IP y Render no ofrece una IP fija de salida en el plan gratuito, tendrás que permitir los rangos de salida de Render o usar la opción que recomiende TiDB para servicios administrados, manteniendo una contraseña fuerte y TLS.
 4. Anota los datos en tu gestor de secretos; no los envíes por el chat ni los guardes en `.env` versionado.
 
 El plan gratuito de TiDB Cloud Starter tiene cuotas de almacenamiento y unidades de solicitud. Pueden cambiar; verifica las condiciones vigentes antes del despliegue. Las conexiones inactivas pueden cerrarse, por lo que AppHarness usa un pool pequeño.
 
 ## 2. Repositorio
 
-El proyecto se desarrolla en `https://github.com/J0H4NS/AppHarness`. Los cambios se confirman en `main`; Render puede auto-desplegar desde esa rama.
+El proyecto se desarrolla en `https://github.com/J0H4NS/AppHarness`. Los cambios se confirman en `main`. En el despliegue actual Render usa el repositorio público como origen del Blueprint, por lo que **no hay auto-deploy**: después del `push` hay que ejecutar **Manual sync** en el Blueprint o **Manual Deploy** en el servicio. Si se conecta el proveedor GitHub en Render, se puede habilitar auto-deploy.
 
 Si trabajas desde otra copia:
 
@@ -42,9 +55,10 @@ Las pruebas necesitan un MySQL/TiDB accesible y un usuario con permiso para crea
 
 ## 3. Render Blueprint
 
-1. En Render, elige **New → Blueprint** y conecta el repositorio de GitHub.
-2. Render lee `render.yaml` y propone un servicio web `appharness` con plan gratuito.
-3. Configura las variables que el blueprint marca como `sync: false`:
+1. En Render, elige **New → Blueprint**.
+2. Para el despliegue actual se usó **Public Git Repository** con la URL `https://github.com/J0H4NS/AppHarness` y se pulsó **Continue**. Alternativamente, se puede conectar el proveedor GitHub y seleccionar el repositorio; eso habilita auto-deploy.
+3. Escribe el nombre del Blueprint (`AppHarness`), deja la rama `main` y la ruta vacía (Render busca `render.yaml` en la raíz). Render propone el servicio web `appharness` con plan gratuito.
+4. Configura las variables que el blueprint marca como `sync: false`:
 
 | Variable | Valor |
 |---|---|
@@ -56,7 +70,7 @@ Las pruebas necesitan un MySQL/TiDB accesible y un usuario con permiso para crea
 | `ADMIN_PASSWORD` | Contraseña inicial de 10+ caracteres |
 Los valores restantes ya vienen en `render.yaml`: `NODE_ENV=production`, `NODE_VERSION=24`, `DB_SSL=true`, `DB_NAME=appharness`, `DB_CREATE=true`, `DB_CONNECTION_LIMIT=5` y `ADMIN_NAME=Administrador` (puedes cambiarlo después).
 
-4. Crea el servicio y espera el primer despliegue. El comando de inicio:
+5. Pulsa **Deploy Blueprint** y espera el primer despliegue. El comando de inicio es:
 
 ```text
 pnpm db:migrate
@@ -67,12 +81,12 @@ pnpm --filter appharness-api start
 
 `admin:bootstrap` crea el primer administrador **solo si no existe ningún usuario**. En redeploys posteriores no modifica contraseñas.
 
-5. Abre la URL pública de Render (del tipo `https://appharness.onrender.com` o el nombre que asignes). El origen de producción se toma de `RENDER_EXTERNAL_URL` automáticamente.
-6. Inicia sesión. Después del primer acceso, puedes eliminar `ADMIN_PASSWORD` del entorno de Render si prefieres no conservar la contraseña inicial; futuros despliegues no la necesitan mientras exista al menos un usuario. Si usas un dominio propio, define `APP_ORIGIN` con el origen exacto `https://tu-dominio`.
+6. Abre la URL pública de Render. En el despliegue actual es `https://appharness.onrender.com`. El origen de producción se toma de `RENDER_EXTERNAL_URL` automáticamente.
+7. Inicia sesión con el administrador configurado. Después del primer acceso, puedes eliminar `ADMIN_PASSWORD` del entorno de Render si prefieres no conservar la contraseña inicial; futuros despliegues no la necesitan mientras exista al menos un usuario. Si usas un dominio propio, define `APP_ORIGIN` con el origen exacto `https://tu-dominio`.
 
 ### Notas de Render Free
 
-- El servicio se suspende tras unos 15 minutos sin tráfico y el siguiente acceso puede tardar cerca de un minuto.
+- El servicio se suspende tras unos 15 minutos sin tráfico y el siguiente acceso puede tardar unos 50 segundos o más.
 - El disco local es efímero; AppHarness guarda los adjuntos en la base, no en el disco del servicio.
 - El workspace gratuito tiene un límite mensual de horas de instancia. Un solo servicio es adecuado para uso personal intermitente.
 - El servicio incluido en `render.yaml` no crea la base de datos; esta vive en TiDB.
@@ -123,8 +137,9 @@ git commit -m "feat: descripción del cambio"
 git push origin main
 ```
 
-4. Render reconstruye y ejecuta el comando de inicio. Antes del arranque se aplican migraciones pendientes y el seed idempotente. Un fallo en migración o arranque deja el despliegue marcado como fallido y la versión anterior sigue siendo la referencia para rollback desde el panel de Render.
-5. Verifica `/api/v1/health` y las vistas principales después del despliegue.
+4. En Render entra al Blueprint **AppHarness → Manual sync** (o al servicio → **Manual Deploy**). En la configuración actual el `push` no dispara auto-deploy.
+5. Render reconstruye y ejecuta el comando de inicio. Antes del arranque se aplican migraciones pendientes y el seed idempotente. Un fallo en migración o arranque deja el despliegue marcado como fallido y la versión anterior sigue siendo la referencia para rollback desde el panel de Render.
+6. Verifica `/api/v1/health` y las vistas principales después del despliegue.
 
 **Rollback:** vuelve a desplegar un commit anterior desde Render. Las migraciones son forward-only; si una migración ya alteró la base, el rollback de código debe acompañarse de una migración/restauración compatible. Por eso las migraciones deben ser compatibles hacia atrás cuando sea posible.
 

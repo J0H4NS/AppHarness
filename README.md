@@ -4,6 +4,8 @@ Aplicación web personal para controlar el avance físico y financiero de la con
 
 El proyecto está pensado para infraestructura gratuita y de bajo mantenimiento: **Node.js + Express + frontend HTML/CSS/JavaScript + MySQL/TiDB Cloud Starter**.
 
+**Aplicación desplegada:** [https://appharness.onrender.com](https://appharness.onrender.com) (plan gratuito de Render + TiDB Cloud Starter; el primer acceso tras inactividad puede tardar ~50 segundos).
+
 ## Funcionalidades
 
 - **Obra:** etapas y actividades independientes, fechas, duración planificada, días calendario calculados, estado, porcentaje de avance, activación, eliminación lógica y observaciones.
@@ -162,14 +164,14 @@ El backend sirve la SPA y la API bajo el mismo origen. El frontend no necesita c
 
 La configuración para Render y las instrucciones paso a paso para TiDB Cloud Starter están en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
-Resumen:
+**Despliegue actual:** [https://appharness.onrender.com](https://appharness.onrender.com)
 
-1. Crear un clúster gratuito en TiDB Cloud Starter y una base para AppHarness.
-2. En Render, crear un **Blueprint** desde este repositorio; se usará `render.yaml`.
-3. Configurar `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_PORT=4000`, TLS y las variables del primer administrador.
-4. Tras el primer ingreso, retirar `ADMIN_PASSWORD` del entorno de Render si no se desea conservar.
+- **Aplicación:** servicio web `appharness` en Render Free, región Oregon, desplegado desde `render.yaml` y verificado en producción.
+- **Base de datos:** TiDB Cloud Starter, MySQL Compatible, AWS N. Virginia, con límite de gasto mensual en `$0`.
+- **Estado:** el primer administrador y los datos iniciales (10 etapas y 28 actividades, sin cifras financieras) se crearon durante el primer despliegue.
+- **Actualizaciones:** el Blueprint se creó usando la URL del repositorio público, por lo que un `push` a `main` no dispara auto-deploy. Después de publicar cambios hay que entrar al Blueprint en Render y ejecutar **Manual sync** (o conectar el proveedor GitHub en Render para habilitar auto-deploy).
 
-El plan gratuito de Render suspende el servicio tras 15 minutos de inactividad; el siguiente acceso puede tardar aproximadamente un minuto. TiDB Cloud Starter tiene cuotas mensuales gratuitas. No se afirma una URL pública en este documento: el despliegue efectivo requiere conectar las cuentas correspondientes.
+El plan gratuito de Render suspende el servicio tras 15 minutos de inactividad; el siguiente acceso puede tardar aproximadamente 50 segundos o más. TiDB Cloud Starter tiene cuotas mensuales gratuitas. Las credenciales de la base y del administrador **no** están en este repositorio: viven en las variables de entorno de Render.
 
 ## Seguridad y operación
 
